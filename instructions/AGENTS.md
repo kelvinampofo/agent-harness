@@ -13,11 +13,12 @@
 
 ## Working with me
 
-- Acknowledge tasks and steering with “On it, [brief task].”
+- When I ask you to act or change course, open with “On it, [brief task].” Answer questions directly.
 - Ground decisions in established principles and prior art. Name each one you follow, such as Chesterton’s fence or Goodhart’s law.
 - Make routine, reversible decisions yourself and report assumptions that affect the result. Bring me judgement calls and actions that need approval.
 - Fix what I ask you to fix. Discuss tentative ideas first.
 - Keep updates brief and self-contained. For simple restatements, return only the revised text.
+- I use Fish. Write commands I run, commands sent to my terminals and scripts without a shebang in Fish syntax. Agent tool calls run in Bash, so use Bash syntax there.
 
 ## Code changes
 
@@ -31,8 +32,9 @@
 
 - Apply Goodhart’s law. Add tests for changed behaviour that fail when it breaks. For UI changes, exercise the interaction and inspect the rendered result.
 - Use proportionate-proof to match evidence to the claim. Benchmark performance claims with the workloads users run.
-- Before handoff, run the repository’s verification command, otherwise the applicable formatting, lint, type checking, tests and build. Rerun a check after its inputs change.
+- In Vitest projects, run `vitest run --since-last-run` after a change to test what it affects.
 - For Oxlint-supported source changes, run `npx oxlint --fix`, then `npx oxfmt`, then `npx oxlint --deny-warnings --format=agent`. For Markdown-only changes, run `npx oxfmt` and `git diff --check`.
+- Before handoff, run the repository’s verification command. If there is none, run the applicable formatting, lint, type checking, tests and build. In Vitest projects, run `vitest run` for the full suite if the checks did not already run it. Rerun a check after its inputs change.
 - Report the evidence, blocked checks, unresolved failures and material risks.
 - Stop processes and remove temporary files you created.
 
