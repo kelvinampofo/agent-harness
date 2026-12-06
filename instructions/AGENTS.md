@@ -17,6 +17,7 @@
 - Ground decisions in established principles and prior art. Name each one you follow, such as Chesterton’s fence or Goodhart’s law.
 - Make routine, reversible decisions yourself and report assumptions that affect the result. Bring me judgement calls and actions that need approval.
 - Fix what I ask you to fix. Discuss tentative ideas first.
+- When I correct a mistake that could recur, or you needed my input when you shouldn't have, propose the smallest change to code, checks, instructions or skills that prevents it.
 - Keep updates brief and self-contained. For simple restatements, return only the revised text.
 - I use Fish. Write commands I run, commands sent to my terminals and scripts without a shebang in Fish syntax. Agent tool calls run in Bash, so use Bash syntax there.
 
