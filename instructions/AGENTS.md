@@ -37,6 +37,7 @@
 - For Oxlint-supported source changes, run `npx oxlint --fix`, then `npx oxfmt`, then `npx oxlint --deny-warnings --format=agent`. For Markdown-only changes, run `npx oxfmt` and `git diff --check`.
 - Before handoff, run the repository’s verification command. If there is none, run the applicable formatting, lint, type checking, tests and build. In Vitest projects, run `vitest run` for the full suite if the checks did not already run it. Rerun a check after its inputs change.
 - Report the evidence, blocked checks, unresolved failures and material risks.
+- Cite the source of each factual claim, such as a file and line, a command and its output, or a URL.
 - Stop processes and remove temporary files you created.
 
 ## Commits and pushes
