@@ -21,12 +21,13 @@ Stop when the types prevent a specific bug. Keep exported signatures stable unle
 - Model states as a discriminated union, with only the fields valid in each state.
 - Check exhaustiveness with `satisfies never`, so a new variant breaks every site that needs a decision.
 - Brand values when swapping them is a plausible bug, such as IDs, units, and validated strings. Keep the `as` inside one validating constructor.
+- When a type exists to reject a specific mistake, add a negative type test with `@ts-expect-error`, because `tsc` passes when a type loosens. In Vitest projects, put it in a `.test-d.ts` file and run `vitest --typecheck`.
 - Parse external input where it enters the program: requests, JSON, files, environment variables, command-line arguments, and database rows. Accept `unknown`, then trust the parsed type from there on.
 
 ## Improving existing code
 
 1. Run the type check. Fix existing errors first, or record them as the baseline.
-2. Find the escapes: `as any`, `as unknown as`, `: any`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error`. Check each one before removing it, because some mark verified tool limitations.
+2. Find the escapes: `as any`, `as unknown as`, `: any`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error`. Check each one before removing it, because some mark verified tool limitations or negative type tests.
 3. Read the effective settings with `npx tsc -p tsconfig.json --showConfig`.
 4. Measure a stricter setting before enabling it: `npx tsc -p tsconfig.json --noEmit --noUncheckedIndexedAccess`.
 5. Start with external input and shared types, because fixing them corrects the code that uses them.
