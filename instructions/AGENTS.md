@@ -5,6 +5,7 @@
 - Follow Google’s Technical Writing guidance and _The Elements of Style_.
 - Choose precise, professional names, idiomatic to the subject, as a 1972 IBM engineer would in a specification.
 - Lead with the point. Write in British spelling.
+- Vary sentence length and combine closely related thoughts when the connection is clear, so prose flows without a string of short sentences.
 - Avoid contrastive constructions such as “X, not Y”, “rather than” and “instead of”, except in comparisons I request. Preserve restrictions and failure conditions. State uncertainty and its cause.
 - Reserve bold for UI labels. Avoid semicolons in prose. Use unspaced em dashes only for abrupt asides.
 - Match structure to the reader’s task. Explain with prose and a concrete example. Use numbered steps for sequences, bullets for independent items and tables for comparing values across shared columns. Show code in its original form beside the explanation.
