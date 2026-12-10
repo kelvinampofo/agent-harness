@@ -21,7 +21,7 @@ Stop when the types prevent a specific bug. Keep exported signatures stable unle
 - Model states as a discriminated union, with only the fields valid in each state.
 - Check exhaustiveness with `satisfies never`, so a new variant breaks every site that needs a decision.
 - Brand values when swapping them is a plausible bug, such as IDs, units, and validated strings. Keep the `as` inside one validating constructor.
-- When a type exists to reject a specific mistake, add a negative type test with `@ts-expect-error`, because `tsc` passes when a type loosens. In Vitest projects, put it in a `.test-d.ts` file and run `vitest --typecheck`.
+- When a type exists to reject a specific mistake, add a negative type test with `@ts-expect-error`, because `tsc` passes when a type loosens. In Vitest projects, put it in a `.test-d.ts` file and run `vitest run --typecheck`.
 - Parse external input where it enters the program: requests, JSON, files, environment variables, command-line arguments, and database rows. Accept `unknown`, then trust the parsed type from there on.
 
 ## Improving existing code
