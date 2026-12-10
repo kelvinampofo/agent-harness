@@ -48,7 +48,7 @@ Selects that load options on demand still search only the loaded options.
 
 ## Publish
 
-Publish only when asked, using the `gh` or `glab` skill. Report the URL and anything the command could not set, such as reviewers or labels.
+Publish only when asked, using `gh` or `glab`. Report the URL and anything the command could not set, such as reviewers or labels.
 
 ## Commit or squash message
 
