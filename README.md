@@ -14,7 +14,7 @@ See `scripts/harness.py setup --help` for options.
 
 ## Approach
 
-I bet on individual excellence. Centralised software factories behave like planned economies and lose the local knowledge I apply in the moment. A change belongs here when it makes me more effective and keeps me in the loop.
+Trust in an agent's work comes from layers, from most to least dependable: codebase design, static analysis, verification, prose and human review. A rule belongs in the highest layer that can enforce it. This harness supplies instructions and skills for the prose layer, and scripts and tools for the layers above it.
 
 ## How it works
 
