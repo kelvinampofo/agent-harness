@@ -31,13 +31,11 @@
 
 ## Verification and handoff
 
-- Apply Goodhart’s law. Add tests for changed behaviour that fail when it breaks. For UI changes, exercise the interaction and inspect the rendered result.
-- Use proportionate-proof to match evidence to the claim. Benchmark performance claims with the workloads users run.
-- In Vitest projects, run `vitest run --since-last-run` after a change to test what it affects.
+- Use proportionate-proof to match evidence to the claim. Apply Goodhart’s law: add tests for changed behaviour that fail when it breaks, and benchmark performance claims with the workloads users run. For UI changes, exercise the interaction and inspect the rendered result.
 - For Oxlint-supported source changes, run `npx oxlint --fix`, then `npx oxfmt`, then `npx oxlint --deny-warnings --format=agent`. For Markdown-only changes, run `npx oxfmt` and `git diff --check`.
-- Before handoff, run the repository’s verification command. If there is none, run the applicable formatting, lint, type checking, tests and build. In Vitest projects, run `vitest run` for the full suite if the checks did not already run it. Rerun a check after its inputs change.
-- Report the evidence, blocked checks, unresolved failures and material risks.
-- Cite the source of each factual claim, such as a file and line, a command and its output, or a URL.
+- In Vitest projects, run `vitest run --since-last-run` after each change, and `vitest run` before handoff unless another check already ran the full suite.
+- Before handoff, run the repository’s verification command, or failing that the applicable formatting, lint, type checking, tests and build. Rerun a check after its inputs change.
+- Report the evidence, blocked checks, unresolved failures and material risks. Cite the source of each factual claim, such as a file and line, a command and its output, or a URL.
 - Stop processes and remove temporary files you created.
 
 ## Commits and pushes

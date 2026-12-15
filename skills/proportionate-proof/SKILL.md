@@ -5,14 +5,14 @@ description: Use when asked whether a fix works, tests prove useful behaviour, a
 
 # Proportionate proof
 
-Choose evidence strong enough to prove the claim. Match the effort to the risk and uncertainty. Limit conclusions to what the evidence shows.
+Choose evidence strong enough to prove the claim, with effort matched to risk and uncertainty. Limit conclusions to what the evidence shows.
 
 ## Approach
 
 1. State the claim and what would disprove it. Work out the expected behaviour before trusting tests.
-2. Pick the check that matches the claim: a formatter, a type checker, or running the code. Measure performance under relevant conditions. Compare equivalent tasks and environments for agent improvements.
+2. Pick the check that matches the claim: a formatter, a type checker, or running the code. Measure performance under relevant conditions, and compare agent improvements on equivalent tasks and environments.
 3. Exercise relevant failure, cancellation, and timing paths. Check browser behaviour in supported runtimes.
-4. Inspect assertions and results. Fix failures within scope and rerun affected checks. Reuse evidence while inputs and environments remain unchanged.
+4. Inspect assertions and results. Fix failures within scope and rerun affected checks, reusing evidence while inputs and environments stay unchanged.
 5. Report what you proved, what you did not test, and which checks were blocked. Narrow claims when decisive evidence is unavailable.
 
 ## Gotchas
@@ -29,4 +29,4 @@ Claim: saving twice creates one record. Submit twice while the first request is 
 
 ## Delivery
 
-Connect conclusions to evidence. Distinguish observations, inferred causes, and unmeasured benefits.
+Connect conclusions to evidence, and distinguish observations, inferred causes, and unmeasured benefits.
