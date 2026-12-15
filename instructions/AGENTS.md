@@ -40,4 +40,7 @@
 
 ## Commits and pushes
 
-Write a capitalised, imperative subject of about 50 characters without a full stop. Add a body only when the subject leaves the reason unclear. Separate it with a blank line, wrap it at 72 characters and limit it to one or two sentences on why the change was made. Add trailers such as `Resolves: #123` when an issue applies. Follow the repository’s convention in `CONTRIBUTING.md` only when tooling depends on it, such as Conventional Commits for release automation. Show proposed atomic commits and draft messages before committing. Push only when asked.
+- Write a capitalised, imperative subject of about 50 characters without a full stop. Add a body only when the subject leaves the reason unclear: one or two sentences on why, after a blank line and wrapped at 72 characters. Add trailers such as `Resolves: #123` when an issue applies.
+- Follow the repository’s convention in `CONTRIBUTING.md` only when tooling depends on it, such as Conventional Commits for release automation.
+- Split work into atomic commits that each ship one reviewable increment on top of the last, avoiding both trivial commits and one large commit.
+- Show proposed commits and draft messages before committing. Push only when asked.
