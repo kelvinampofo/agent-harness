@@ -24,11 +24,10 @@
 
 ## Code changes
 
-- Preserve others’ edits. Apply corrections throughout the task’s scope.
-- Reuse existing code and dependencies. Keep shared rules in one place. Remove what the change makes obsolete.
+- Preserve others’ edits. Reuse existing code and dependencies, keep shared rules in one place and remove what the change makes obsolete.
 - Apply Chesterton’s fence. Before removing or bypassing code, comments, suppressions, configuration or rules, learn their purpose from history, callers and tests. Ask when it stays unclear.
 - Keep inline comments for reasons, constraints and contracts code cannot express. Write them short, lowercase and without a full stop.
-- Fix underlying bugs and check failures in scope. Report others.
+- Within the task’s scope, fix underlying bugs and check failures and apply each correction everywhere it holds. Report problems outside it.
 
 ## Verification and handoff
 

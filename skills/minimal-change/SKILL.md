@@ -5,13 +5,13 @@ description: Use for simplification, cleanup, refactoring, or KISS or YAGNI pass
 
 # Minimal change
 
-Solve the whole problem with the least unnecessary complexity. A simplification pass should leave net less code, but changed-line count is not the goal.
+Solve the whole problem with the least unnecessary complexity. A simplification pass should leave less code overall, though changed-line count measures nothing.
 
 ## Approach
 
 1. Define the outcome and the behaviour, contracts, and design choices to preserve.
 2. Trace callers and failure paths before judging code redundant.
-3. Delete unnecessary work, then simplify. Prefer a larger change when it fixes the cause more cleanly. Explain why it is needed.
+3. Delete unnecessary work, then simplify. Make a larger change when it fixes the cause more cleanly, and explain why.
 4. Stay within scope. Preserve useful surrounding material and intervening edits. Leave sound code alone.
 5. Check behaviour and review the diff for accidental removals. Stop once the outcome is achieved.
 
@@ -19,15 +19,15 @@ Solve the whole problem with the least unnecessary complexity. A simplification 
 
 - Validation already asserted earlier, or whose failure produces an acceptable error downstream.
 - Functions generalised beyond their callers' needs.
-- Small helpers used once. Inline them unless the name explains something the code cannot.
-- Tests that are redundant or not valuable enough to maintain.
+- Single-use helpers, unless the name explains what the code cannot.
+- Redundant tests, and tests not worth maintaining.
 
-There may be nothing to simplify. If so, say so.
+If nothing needs simplifying, say so.
 
 ## Gotchas
 
 - Unused CSS variables and single-caller hooks may have a deliberate role.
-- Guards that seem redundant may prevent stale results overwriting newer state.
+- Guards that seem redundant may stop stale results overwriting newer state.
 - Extracting branches can lower complexity scores without clarifying the flow.
 - Shortened examples must still teach the intended concept.
 

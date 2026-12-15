@@ -10,7 +10,7 @@ Make the compiler reject impossible states, mismatched values, and unhandled var
 ## After changing code
 
 1. Run `npx tsc -b --noEmit` from the directory holding the nearest `tsconfig.json`, usually the repository root.
-2. Fix the cause of each error, then run it again until it passes.
+2. Fix the cause of each error, and rerun until it passes.
 3. Review the types in your diff against the rules below. Fix what your change introduced, and report older problems outside it.
 
 Stop when the types prevent a specific bug. Keep exported signatures stable unless the task covers their callers.
@@ -27,7 +27,7 @@ Stop when the types prevent a specific bug. Keep exported signatures stable unle
 ## Improving existing code
 
 1. Run the type check. Fix existing errors first, or record them as the baseline.
-2. Find the escapes: `as any`, `as unknown as`, `: any`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error`. Check each one before removing it, because some mark verified tool limitations or negative type tests.
+2. Find the escapes: `as any`, `as unknown as`, `: any`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error`. Check each before removing it, because some mark verified tool limitations or negative type tests.
 3. Read the effective settings with `npx tsc -p tsconfig.json --showConfig`.
 4. Measure a stricter setting before enabling it: `npx tsc -p tsconfig.json --noEmit --noUncheckedIndexedAccess`.
 5. Start with external input and shared types, because fixing them corrects the code that uses them.
@@ -43,7 +43,7 @@ Stop when the types prevent a specific bug. Keep exported signatures stable unle
 - `JSON.parse` and `response.json()` return `any`, which disables checking wherever it flows. Assign the result to `unknown` first.
 - A type predicate such as `value is User` is an unchecked claim. A wrong predicate is as unsafe as `as`.
 - `Partial<T>` and `Pick<T, K>` on a union lose the link between its fields. Write the variants out.
-- Prefer `@ts-expect-error` with a reason to `@ts-ignore`. It fails once the error disappears.
+- Prefer `@ts-expect-error` with a reason to `@ts-ignore`, because it fails once the error disappears.
 
 ## Delivery
 
