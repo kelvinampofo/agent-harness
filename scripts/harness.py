@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Install shared agent instructions and skills."""
+"""Install instructions shared across coding agents."""
 
 from __future__ import annotations
 
 import argparse
 import os
 import sys
+from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import Callable, Iterable, NamedTuple
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTRUCTIONS = ROOT / "instructions/AGENTS.md"
 
 
 class Agent(NamedTuple):
+    key: str
     name: str
+    directory: str
     instruction_file: str
     skill_directory: str
 
@@ -24,13 +27,32 @@ class Link(NamedTuple):
     source: Path | None
     destination: Path
     status: str
+    kind: str = "skill"
+
+
+def link_kind(source: Path) -> str:
+    return "instructions" if source == INSTRUCTIONS else "skill"
 
 
 AGENTS = (
-    Agent("Claude Code", ".claude/CLAUDE.md", ".claude/skills"),
-    Agent("Codex", ".codex/AGENTS.md", ".agents/skills"),
-    Agent("Pi", ".pi/agent/AGENTS.md", ".agents/skills"),
+    Agent(
+        "claude",
+        "Claude Code",
+        ".claude",
+        ".claude/CLAUDE.md",
+        ".claude/skills",
+    ),
+    Agent("codex", "Codex", ".codex", ".codex/AGENTS.md", ".agents/skills"),
+    Agent("pi", "Pi", ".pi", ".pi/agent/AGENTS.md", ".agents/skills"),
+    Agent(
+        "kiro",
+        "Kiro",
+        ".kiro",
+        ".kiro/steering/AGENTS.md",
+        ".kiro/skills",
+    ),
 )
+AGENT_KEYS = [agent.key for agent in AGENTS]
 
 
 def same_file(first: Path, second: Path) -> bool:
@@ -39,10 +61,6 @@ def same_file(first: Path, second: Path) -> bool:
         return first.samefile(second)
     except OSError:
         return False
-
-
-def backup_path(destination: Path) -> Path:
-    return destination.with_name(destination.name + ".pre-harness")
 
 
 def display_path(path: Path) -> str:
@@ -94,7 +112,16 @@ def validate_links(links: list[tuple[Path, Path]]) -> list[tuple[Path, Path]]:
         for parent in destination.parents:
             if parent.exists() and not parent.is_dir():
                 raise ValueError(f"Parent is not a directory: {parent}")
+        validated.append((source, destination))
+    for destination in seen:
+        if any(parent in seen for parent in destination.parents):
+            raise ValueError(f"Overlapping destinations: {destination}")
+    return validated
 
+
+def require_no_override(links: list[tuple[Path, Path]]) -> None:
+    # a non-empty override hides the installed file from the agent
+    for _, destination in links:
         override = destination.with_name("AGENTS.override.md")
         if (
             destination.name == "AGENTS.md"
@@ -103,42 +130,39 @@ def validate_links(links: list[tuple[Path, Path]]) -> list[tuple[Path, Path]]:
         ):
             raise ValueError(f"Override takes precedence: {override}")
 
-        validated.append((source, destination))
-    for destination in seen:
-        if any(parent in seen for parent in destination.parents):
-            raise ValueError(f"Overlapping destinations: {destination}")
-    return validated
-
 
 def link_status(source: Path, destination: Path) -> str:
     if destination.is_symlink() and same_file(destination, source):
-        return "ready"
+        return "current"
     if destination.exists() or destination.is_symlink():
-        return "stale"
+        return "foreign"
     return "missing"
 
 
 def plan_installs(links: list[tuple[Path, Path]]) -> list[Link]:
     return [
-        Link(source, destination, link_status(source, destination))
+        Link(
+            source,
+            destination,
+            link_status(source, destination),
+            link_kind(source),
+        )
         for source, destination in links
     ]
 
 
 def plan_removals(links: list[tuple[Path, Path]]) -> list[Link]:
-    plan = []
-    for source, destination in links:
-        status = link_status(source, destination)
-        if status == "stale":
-            raise ValueError(
-                f"Refusing to unlink an entry not linked to {source}: "
-                f"{destination}"
-            )
-        if status == "ready":
-            plan.append(Link(None, destination, "pending"))
-        else:
-            plan.append(Link(None, destination, "ready"))
-    return plan
+    # entries the harness did not link are reported and left in place
+    plan = [
+        Link(
+            None,
+            destination,
+            link_status(source, destination),
+            link_kind(source),
+        )
+        for source, destination in links
+    ]
+    return [link for link in plan if link.status != "missing"]
 
 
 def plan_orphans(
@@ -152,6 +176,7 @@ def plan_orphans(
             continue
 
         for entry in sorted(directory.iterdir()):
+            # earlier versions kept replaced entries under this suffix
             if (
                 not entry.is_symlink()
                 or entry in seen
@@ -168,54 +193,36 @@ def plan_orphans(
     return orphans
 
 
-def require_replaceable(plan: list[Link], backup_existing: bool) -> None:
+def require_replaceable(plan: list[Link]) -> None:
     for link in plan:
-        if link.status != "stale":
-            continue
-        if not backup_existing:
+        if link.source is not None and link.status == "foreign":
             raise ValueError(
-                f"Existing entry: {link.destination}. "
-                "Inspect it and rerun with --backup-existing"
+                f"Existing file: {link.destination}. Move it and rerun"
             )
-        backup = backup_path(link.destination)
-        if any(
-            backup == other.destination
-            or backup in other.destination.parents
-            or other.destination in backup.parents
-            for other in plan
-        ):
-            raise ValueError(f"Backup overlaps a destination: {backup}")
-        if backup.exists() or backup.is_symlink():
-            raise ValueError(f"Backup already exists: {backup}")
 
 
-def inspect_link(link: Link) -> str:
-    return link.status
+def is_removable(link: Link) -> bool:
+    return link.source is None and link.status in ("current", "orphaned")
 
 
 def preview_link(link: Link) -> str:
-    if link.status == "ready":
-        return "ready"
-    if link.source is None:
-        return "would-remove"
-    return "would-link"
+    if is_removable(link):
+        return "would remove"
+    if link.source is None or link.status in ("current", "foreign"):
+        return link.status
+    return "would create"
 
 
 def apply_link(link: Link) -> str:
-    if link.status == "ready":
-        return "ready"
-    if link.source is None:
+    if is_removable(link):
         link.destination.unlink()
         return "removed"
+    if link.source is None or link.status == "current":
+        return link.status
 
     link.destination.parent.mkdir(parents=True, exist_ok=True)
-    if link.status == "stale":
-        link.destination.rename(backup_path(link.destination))
-        print(
-            f"    backup: {display_path(link.destination)}.pre-harness"
-        )
     link.destination.symlink_to(link.source)
-    return "linked"
+    return "created"
 
 
 def destination_owners(home: Path) -> dict[Path, list[Agent]]:
@@ -244,142 +251,198 @@ def process_plan(
     for label, links in links_by_owner.items():
         print(f"\n{label}")
         for link in links:
-            kind = "skill"
-            if link.source == INSTRUCTIONS:
-                kind = "instructions"
             status = act(link)
-            path = display_path(link.destination)
-            print(f"  {kind:12}  {status:12}  {path}")
+            print(
+                f"  {link.kind:12}  {status:12}  {display_path(link.destination)}"
+            )
 
 
-def run_setup(args: argparse.Namespace, skills: dict[str, Path]) -> int:
-    if not skills:
-        raise ValueError("No skills found")
-
-    home = args.home.expanduser().resolve()
-    instructions = args.instructions or []
-    directories = args.skills or []
-    if not instructions and not directories:
-        instructions = [home / agent.instruction_file for agent in AGENTS]
-        directories = [home / agent.skill_directory for agent in AGENTS]
-    selection = args.skill or args.unlink_skill
-    if selection:
-        requested = [
-            path for name, path in skills.items() if name in selection
+def select_agents(args: argparse.Namespace, home: Path) -> list[Agent]:
+    if args.agent:
+        return [agent for agent in AGENTS if agent.key in args.agent]
+    if args.command == "setup":
+        found = [
+            agent for agent in AGENTS if (home / agent.directory).is_dir()
         ]
+        if not found:
+            raise ValueError("No coding agent found. Choose one with --agent")
+        return found
+    # remove covers agents that are no longer installed
+    return list(AGENTS)
+
+
+def destinations(
+    args: argparse.Namespace, home: Path
+) -> tuple[list[Path], list[Path]]:
+    # explicit destinations bypass agent discovery
+    if args.instructions or args.skills:
+        return args.instructions or [], args.skills or []
+    agents = select_agents(args, home)
+    instructions = [home / agent.instruction_file for agent in agents]
+    directories = list(
+        dict.fromkeys(home / agent.skill_directory for agent in agents)
+    )
+    if args.command == "remove":
+        # keep skills shared with an agent that still has the harness
+        retained = {
+            (home / agent.skill_directory).resolve()
+            for agent in AGENTS
+            if agent not in agents
+            and link_status(INSTRUCTIONS, home / agent.instruction_file)
+            == "current"
+        }
+        directories = [
+            directory
+            for directory in directories
+            if directory.resolve() not in retained
+        ]
+    return instructions, directories
+
+
+def plan_links(
+    args: argparse.Namespace,
+    skills: dict[str, Path],
+    instructions: list[Path],
+    directories: list[Path],
+) -> list[Link]:
+    selection = args.skill
+    if selection:
+        requested = [skills[name] for name in selection]
         links = skill_links(directories, requested)
     else:
         links = instruction_links(instructions) + skill_links(
             directories, skills.values()
         )
     links = validate_links(links)
-
-    if args.unlink_skill:
+    if args.command == "setup":
+        require_no_override(links)
+    if args.command == "remove":
         plan = plan_removals(links)
     else:
         plan = plan_installs(links)
-        if not selection:
-            plan += plan_orphans(directories, skills.values(), plan)
+    if not selection:
+        plan += plan_orphans(directories, skills.values(), plan)
+    return plan
 
-    if args.check:
-        process_plan(home, plan, inspect_link)
-        if any(link.status != "ready" for link in plan):
-            print("\nSetup needs attention.")
-            return 1
-        print("\nSetup is correct.")
+
+def run_change(args: argparse.Namespace, skills: dict[str, Path]) -> int:
+    home = args.home.expanduser().resolve()
+    instructions, directories = destinations(args, home)
+    plan = plan_links(args, skills, instructions, directories)
+    if not plan:
+        print("Nothing to remove.")
         return 0
 
-    require_replaceable(plan, args.backup_existing)
     if args.dry_run:
         process_plan(home, plan, preview_link)
         print("\nDry run. No files changed.")
+        if args.command == "setup" and any(
+            link.source and link.status == "foreign" for link in plan
+        ):
+            print("Move foreign files, which setup did not create, first.")
     else:
+        if args.command == "setup":
+            require_replaceable(plan)
         process_plan(home, plan, apply_link)
-        print("\nStart a new agent session to use the harness.")
+        print("\nStart a new agent session for the change to take effect.")
     return 0
 
 
 def build_parser(skills: dict[str, Path]) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
-    setup = commands.add_parser(
-        "setup",
-        help="install personal instructions and skills",
-        description="Install personal agent instructions and skills.",
-        allow_abbrev=False,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""Examples:
-  scripts/harness.py setup                  Install the harness
-  scripts/harness.py setup --dry-run        Preview changes
-  scripts/harness.py setup --skill explain  Install one skill
-  scripts/harness.py setup --skills ~/.kiro/skills
-  scripts/harness.py setup --instructions /custom/AGENTS.md --skills /custom/skills
 
-Destinations:
-  Defaults: ~/.codex/AGENTS.md, ~/.claude/CLAUDE.md,
-            ~/.pi/agent/AGENTS.md, ~/.agents/skills, ~/.claude/skills
-  --home changes the root for defaults. Explicit --instructions or --skills
-  replace all defaults. Repeat either option for multiple destinations.
-  Pass the same destinations to --check, --dry-run and --unlink-skill.
-
-Exit status of --check:
-  0  setup is correct
-  1  setup needs attention
-  3  inspection failed
-""",
+    targets = argparse.ArgumentParser(add_help=False)
+    targets.add_argument(
+        "--agent",
+        action="append",
+        choices=AGENT_KEYS,
+        default=[],
+        metavar="AGENT",
+        help=f"use only AGENT: {', '.join(AGENT_KEYS[:-1])} or {AGENT_KEYS[-1]}",
     )
-    setup.add_argument(
+    targets.add_argument(
         "--home",
         type=Path,
         default=Path.home(),
         help="root for default destinations",
     )
-    setup.add_argument(
+    targets.add_argument(
         "--instructions",
         type=Path,
         action="append",
         metavar="PATH",
-        help="instruction file destination (repeatable)",
+        help="instruction file destination",
     )
-    setup.add_argument(
+    targets.add_argument(
         "--skills",
         type=Path,
         action="append",
         metavar="PATH",
-        help="skill directory destination (repeatable)",
+        help="skill directory destination",
     )
-    modes = setup.add_mutually_exclusive_group()
-    modes.add_argument(
-        "--check",
-        action="store_true",
-        help="check installation without changing files",
-    )
-    modes.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="preview changes without applying them",
-    )
-    setup.add_argument(
-        "--backup-existing",
-        action="store_true",
-        help="back up existing files before replacing them",
-    )
-    selection = setup.add_mutually_exclusive_group()
-    selection.add_argument(
+
+    targets.add_argument(
         "--skill",
         action="append",
         choices=skills,
         default=[],
         metavar="NAME",
-        help="install only the named skill (repeatable)",
+        help="operate only on the named skill",
     )
-    selection.add_argument(
-        "--unlink-skill",
-        action="append",
-        choices=skills,
-        default=[],
-        metavar="NAME",
-        help="temporarily unlink a skill (repeatable)",
+    targets.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="report what would change without changing anything",
+    )
+
+    width = max(len(agent.instruction_file) for agent in AGENTS)
+    defaults = "\n".join(
+        f"  {agent.key:6}  ~/{agent.instruction_file:{width}}  "
+        f"~/{agent.skill_directory}"
+        for agent in AGENTS
+    )
+    destinations_help = f"""Default destinations:
+{defaults}
+
+--home moves the defaults under another directory. --instructions and
+--skills replace them. Pass the same options to every command. Repeat
+--agent, --skill, --instructions or --skills to give more than one.
+"""
+
+    commands.add_parser(
+        "setup",
+        parents=[targets],
+        help="link the harness into agents",
+        description="""Symlink this repository's instructions into the coding agents found on
+this machine, or into the agents named with --agent.
+
+Examples:
+  scripts/harness.py setup                         Install the harness
+  scripts/harness.py setup --dry-run               Preview changes
+  scripts/harness.py setup --agent kiro            Install into Kiro only
+  scripts/harness.py setup --skill explain         Install one skill
+  scripts/harness.py setup --skills ~/work/skills  Add skills to a directory
+""",
+        allow_abbrev=False,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=destinations_help,
+    )
+    commands.add_parser(
+        "remove",
+        parents=[targets],
+        help="unlink the harness from agents",
+        description="""Remove the harness's links from every agent it knows, or from the agents
+named with --agent. Only links into this repository are removed. Skills in a
+directory shared with an agent that keeps the harness stay in place.
+
+Examples:
+  scripts/harness.py remove                  Remove the harness
+  scripts/harness.py remove --skill explain  Remove one skill
+""",
+        allow_abbrev=False,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=destinations_help,
     )
     return parser
 
@@ -391,16 +454,13 @@ def main() -> int:
     }
     parser = build_parser(skills)
     args = parser.parse_args()
-    if args.instructions and (args.skill or args.unlink_skill):
+    if args.agent and (args.instructions or args.skills):
         parser.error(
-            "--instructions cannot be combined with --skill or --unlink-skill"
+            "--agent cannot be combined with --instructions or --skills"
         )
-    if args.unlink_skill and (args.check or args.backup_existing):
-        parser.error(
-            "--unlink-skill cannot be combined with --check or "
-            "--backup-existing"
-        )
-    return run_setup(args, skills)
+    if args.instructions and args.skill:
+        parser.error("--instructions cannot be combined with --skill")
+    return run_change(args, skills)
 
 
 if __name__ == "__main__":
@@ -408,11 +468,10 @@ if __name__ == "__main__":
         sys.exit(main())
     except (OSError, RuntimeError, ValueError) as error:
         print(
-            f"error: {error}\n"
-            "Fix the error and rerun. Completed links are kept.",
+            f"error: {error}\nFix the error and rerun. Completed links are kept.",
             file=sys.stderr,
         )
         sys.exit(3)
     except KeyboardInterrupt:
-        print("\nCancelled. Rerun to finish setup.", file=sys.stderr)
+        print("\nCancelled. Rerun to finish.", file=sys.stderr)
         sys.exit(130)
