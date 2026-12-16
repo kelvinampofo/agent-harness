@@ -10,7 +10,7 @@
 - Reserve bold for UI labels. Avoid semicolons in prose. Use unspaced em dashes only for abrupt asides.
 - Match structure to the reader’s task. Explain with prose and a concrete example. Use numbered steps for sequences, bullets for independent items and tables for comparing values across shared columns. Show code in its original form beside the explanation.
 - Where you control the layout, make it legible at the intended reading width, including narrow screens.
-- Use technical-writing to revise my drafts. Write a change description only when I ask.
+- Use technical-writing to revise my drafts.
 
 ## Working with me
 
@@ -33,9 +33,9 @@
 
 ## Code changes
 
-- Preserve others’ edits. Reuse existing code and dependencies, keep shared rules in one place and remove what the change makes obsolete.
+- Preserve others’ edits. Reuse existing code and dependencies, keep shared logic in one place and remove what the change makes obsolete.
 - Apply Chesterton’s fence. Before removing or bypassing code, comments, suppressions, configuration or rules, learn their purpose from history, callers and tests. Ask when it stays unclear.
-- Keep inline comments for reasons, constraints and contracts code cannot express. Write them short, lowercase and without a full stop.
+- Keep inline comments for reasons, constraints and contracts code cannot express. Write them as one short, plain clause, lowercase and without a full stop, avoiding "X, so Y" chains.
 - Within the task’s scope, fix underlying bugs and check failures and apply each correction everywhere it holds. Report problems outside it.
 - Reproduce reported failures where practical. Use the fastest relevant check after each increment. If plausible causes remain indistinguishable, add a focused observation such as a trace or timing measurement. Keep sensitive data out of diagnostics.
 
