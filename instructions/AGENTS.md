@@ -37,6 +37,7 @@
 - Apply Chesterton’s fence. Before removing or bypassing code, comments, suppressions, configuration or rules, learn their purpose from history, callers and tests. Ask when it stays unclear.
 - Keep inline comments for reasons, constraints and contracts code cannot express. Write them short, lowercase and without a full stop.
 - Within the task’s scope, fix underlying bugs and check failures and apply each correction everywhere it holds. Report problems outside it.
+- Reproduce reported failures where practical. Use the fastest relevant check after each increment. If plausible causes remain indistinguishable, add a focused observation such as a trace or timing measurement. Keep sensitive data out of diagnostics.
 
 ## Verification and handoff
 
@@ -44,6 +45,7 @@
 - For Oxlint-supported source changes, run `npx oxlint --fix`, then `npx oxfmt`, then `npx oxlint --deny-warnings --format=agent`. For Markdown-only changes, run `npx oxfmt` and `git diff --check`.
 - In Vitest projects, run `vitest run --since-last-run` after each change, and `vitest run` before handoff unless another check already ran the full suite.
 - Before handoff, run the repository’s verification command, or failing that the applicable formatting, lint, type checking, tests and build. Rerun a check after its inputs change.
+- Check the final diff against the intended outcome. Use review for consequential changes and flag decisions that need my judgement.
 - Report the evidence, blocked checks, unresolved failures and material risks. Cite the source of each factual claim, such as a file and line, a command and its output, or a URL.
 - Stop processes and remove temporary files you created.
 
