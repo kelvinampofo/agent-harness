@@ -43,6 +43,7 @@
 
 - Use proportionate-proof to match evidence to the claim. Apply Goodhart’s law: add tests for changed behaviour that fail when it breaks, and benchmark performance claims with the workloads users run. For UI changes, exercise the interaction and inspect the rendered result.
 - For Oxlint-supported source changes, run `npx oxlint --fix`, then `npx oxfmt`, then `npx oxlint --deny-warnings --format=agent`. For Markdown-only changes, run `npx oxfmt` and `git diff --check`.
+- For Python changes, use the project’s checks. If it has none, run `ruff check --fix`, `ruff format`, then `ruff check` on the changed files, and exercise changed scripts on their target Python version.
 - In Vitest projects, run `vitest run --since-last-run` after each change, and `vitest run` before handoff unless another check already ran the full suite.
 - Before handoff, run the repository’s verification command, or failing that the applicable formatting, lint, type checking, tests and build. Rerun a check after its inputs change.
 - Check the final diff against the intended outcome. Use review for consequential changes and flag decisions that need my judgement.
@@ -51,7 +52,7 @@
 
 ## Commits and pushes
 
-- Write a capitalised, imperative subject of about 50 characters without a full stop. Add a body only when the subject leaves the reason unclear: one or two sentences on why, after a blank line and wrapped at 72 characters. Add trailers such as `Resolves: #123` when an issue applies.
+- Write a capitalised, imperative subject of about 50 characters. Omit the full stop. If needed, explain what changed and why in one or two sentences. Separate the body with a blank line and wrap it at 72 characters. After a blank line, put issue references last, using `Resolves: #123` or `See also: #456, #789`.
 - Follow the repository’s convention in `CONTRIBUTING.md` only when tooling depends on it, such as Conventional Commits for release automation.
 - Split work into atomic commits that each ship one reviewable increment on top of the last, avoiding both trivial commits and one large commit.
 - Show proposed commits and draft messages before committing. Push only when asked.
